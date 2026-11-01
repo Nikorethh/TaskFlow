@@ -1,0 +1,156 @@
+//
+//  Dropdown.swift
+//  TaskFlow
+//
+//  Created by mac on 29.10.2026.
+//
+
+import SwiftUI
+
+struct IconModel {
+    let color: String
+    let iconName: String
+}
+
+struct DropdownCellModel {
+    let icon: IconModel?
+    let text: String
+}
+
+struct MenuView: View {
+    let text = TextStyle()
+    
+    @Binding var arrayOfData: [DropdownCellModel]
+    @Binding var pickerData: DropdownCellModel
+    @Binding var width: CGFloat
+    @Binding var isOn: Bool
+    
+    var body: some View {
+        HStack {
+            HStack {
+                if pickerData.icon != nil {
+                    Image(pickerData.icon?.iconName ?? "placeholder")
+                        .resizable()
+                        .frame(width: 16.0, height: 16.0)
+                        .foregroundStyle(Color(pickerData.icon?.color ?? "GreyMorning"))
+                }
+                
+                text.p1(pickerData.text)
+                
+                Spacer()
+            }
+            .padding([.horizontal, .vertical], 8.0)
+            
+            ZStack {
+                RoundedRectangle(cornerRadius: 4.0)
+                    .foregroundStyle(Color(isOn ? "PrimaryDayEarly" : "PrimaryMorning"))
+                    .frame(width: 24.0, height: 24.0)
+                
+                Image("arrowDown")
+                    .resizable()
+                    .foregroundStyle(Color("PrimaryDay"))
+                    .frame(width: 14.0, height: 14.0)
+                    .rotationEffect(.degrees(isOn ? 180.0 : 0))
+                    .animation(.spring, value: isOn)
+            }
+        }
+        .padding(.trailing, 8.0)
+        .frame(width: width, height: 40.0)
+        .overlay(
+            RoundedRectangle(cornerRadius: 8.0)
+                .stroke()
+                .foregroundStyle(Color(isOn ? "PrimaryDay" : "GreyMorning"))
+        )
+        
+        .onTapGesture {
+                isOn.toggle()
+        }
+    }
+}
+
+
+struct CellView: View {
+    let text = TextStyle()
+    @Binding var arrayOfData: [DropdownCellModel]
+    @Binding var pickerData: DropdownCellModel
+    @Binding var width: CGFloat
+    @Binding var isOn: Bool
+    @State var isTapped: Bool = false
+    let data: DropdownCellModel
+
+    
+    var body: some View {
+        HStack {
+            if data.icon != nil {
+                Image(data.icon?.iconName ?? "placeholder")
+                    .resizable()
+                    .frame(width: 16.0, height: 16.0)
+                    .foregroundStyle(Color(isTapped ? "PrimaryDay" : data.icon?.color ?? "GreyMorning"))
+            }
+                
+                text.s3(data.text)
+                    .foregroundStyle(Color(isTapped ? "PrimaryDay" : "GreyNight"))
+                
+                Spacer()
+        }
+        .padding(.leading, 8.0)
+        .frame(width: width, height: 40.0)
+        .background(
+            Rectangle()
+                .foregroundStyle(Color(isTapped ? "PrimaryMorning" : "GreyShine"))
+        )
+        
+        .onTapGesture {
+            isTapped.toggle()
+            pickerData = data
+            isOn = false
+        }
+    }
+}
+
+struct DropdownListView: View {
+    @Binding var arrayOfData: [DropdownCellModel]
+    @Binding var pickerData: DropdownCellModel
+    @Binding var width: CGFloat
+    @Binding var isOn: Bool
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(0..<arrayOfData.count, id: \.self) { data in
+                CellView(arrayOfData: $arrayOfData, pickerData: $pickerData, width: $width, isOn: $isOn, data: arrayOfData[data])
+            }
+        }
+        .frame(width: width)
+        .overlay(
+            RoundedRectangle(cornerRadius: 8.0)
+                .stroke()
+                .foregroundStyle(Color("GreyMorning"))
+        )
+    }
+}
+
+struct MainView: View {
+    @Binding var arrayOfData: [DropdownCellModel]
+    @Binding var pickerData: DropdownCellModel
+    @State var isOn: Bool = false
+    @State var width: CGFloat
+    
+    var body: some View {
+            MenuView(arrayOfData: $arrayOfData, pickerData: $pickerData, width: $width, isOn: $isOn)
+                .overlay(alignment: .top) {
+                    if isOn {
+                        DropdownListView(arrayOfData: $arrayOfData, pickerData: $pickerData, width: $width, isOn: $isOn)
+                            .offset(y: 48.0)
+                    }
+                }
+                .zIndex(1)
+            }
+        }
+
+#Preview {
+//    MainView(arrayOfData: [
+//        DropdownCellModel(icon: IconModel(color: "GreenDay", iconName: "flag"), text: "Низкий"),
+//        DropdownCellModel(icon: IconModel(color: "YellowDay", iconName: "flag"), text: "Средний"),
+//        DropdownCellModel(icon: IconModel(color: "RedDay", iconName: "flag"), text: "Высокий")
+//    ], pickerData: DropdownCellModel(icon: IconModel(color: "GreenDay", iconName: "flag"), text: "Низкий"), width: 192.0)
+}
