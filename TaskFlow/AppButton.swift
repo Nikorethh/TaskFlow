@@ -16,6 +16,7 @@ struct ExampleView: View {
             appearance: .standard,
             variant: .secondary,
             iconOnly: true,
+            width: nil,
             image: "chevronRight"))
         .disabled(false)
     }
@@ -36,6 +37,7 @@ struct AppButton: ButtonStyle {
     
     let variant: ButtonVariant
     let iconOnly: Bool
+    let width: CGFloat?
     
     @Environment(\.isEnabled) var isEnabled
     let image: String?
@@ -51,6 +53,7 @@ struct AppButton: ButtonStyle {
                     isPressed: configuration.isPressed,
                     isEnabled: isEnabled))
                 .frame(height: 56.0)
+                .frame(maxWidth: width)
                 .padding(.horizontal, 56.0)
                 .background(
                     RoundedRectangle(cornerRadius: 12.0)

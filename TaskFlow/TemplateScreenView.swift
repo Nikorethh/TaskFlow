@@ -21,24 +21,31 @@ struct TemplateScreenView: View {
     
     
     var body: some View {
-        VStack(spacing: 40.0) {
-            
-            VStack(spacing: 24.0) {
-                HeaderView(iconOnly: $iconOnlyPrimary, headline: "Primary", subtitle: "IconOnly")
-                ButtonInfoView(iconOnly: $iconOnlyPrimary, arrayOfData: $arrayOfData, pickerData: $pickerDataPrimary, showingPrimary: true)
+            VStack(spacing: 40.0) {
+                
+                VStack(spacing: 24.0) {
+                    HeaderView(iconOnly: $iconOnlyPrimary, headline: "Primary", subtitle: "IconOnly")
+                    ButtonInfoView(iconOnly: $iconOnlyPrimary, arrayOfData: $arrayOfData, pickerData: $pickerDataPrimary, showingPrimary: true)
+                }
+                .zIndex(2)
+                
+                VStack(spacing: 24.0) {
+                    HeaderView(iconOnly: $iconOnlySecondary, headline: "Secondary", subtitle: "IconOnly")
+                    ButtonInfoView(iconOnly: $iconOnlySecondary, arrayOfData: $arrayOfData, pickerData: $pickerDataSecondary, showingPrimary: false)
+                }
+                .zIndex(1)
+                
+                SegmentPartView(controlData: SegmentModel(value: "Swift"), data: [
+                    SegmentModel(value: "Swift"),
+                    SegmentModel(value: "Kotlin"),
+                    SegmentModel(value: "React"),
+                ])
+                
+                Spacer()
             }
-            .zIndex(1)
-            
-            VStack(spacing: 24.0) {
-                HeaderView(iconOnly: $iconOnlySecondary, headline: "Secondary", subtitle: "IconOnly")
-                ButtonInfoView(iconOnly: $iconOnlySecondary, arrayOfData: $arrayOfData, pickerData: $pickerDataSecondary, showingPrimary: false)
-            }
-            
-            Spacer()
+            .padding(.horizontal, 16.0)
         }
-        .padding(.horizontal, 16.0)
     }
-}
 
 struct HeaderView: View {
     let text = TextStyle()
@@ -64,6 +71,7 @@ struct HeaderView: View {
     }
 }
 
+
 struct ButtonInfoView: View {
     let text = TextStyle()
     @Binding var iconOnly: Bool
@@ -74,7 +82,7 @@ struct ButtonInfoView: View {
     
     var body: some View {
         HStack {
-            MainView(arrayOfData: $arrayOfData, pickerData: $pickerData, width: 128.0)
+            DropdownView(arrayOfData: arrayOfData, pickerData: pickerData, width: 128.0, isOnTop: false)
             
             Spacer()
             
@@ -87,6 +95,7 @@ struct ButtonInfoView: View {
                         appearance: .standard,
                         variant: showingPrimary ? .primary : .secondary,
                         iconOnly: false,
+                        width: nil,
                         image: nil))
                 case ("Default", true):
                     Button("Продолжить") {
@@ -96,6 +105,7 @@ struct ButtonInfoView: View {
                         appearance: .standard,
                         variant: showingPrimary ? .primary : .secondary,
                         iconOnly: true,
+                        width: nil,
                         image: nil))
                 case ("Destructive", false):
                     Button("Продолжить") {
@@ -105,6 +115,7 @@ struct ButtonInfoView: View {
                         appearance: .destructive,
                         variant: showingPrimary ? .primary : .secondary,
                         iconOnly: false,
+                        width: nil,
                         image: nil))
                 case ("Destructive", true):
                     Button("Продолжить") {
@@ -114,6 +125,7 @@ struct ButtonInfoView: View {
                         appearance: .destructive,
                         variant: showingPrimary ? .primary : .secondary,
                         iconOnly: true,
+                        width: nil,
                         image: nil))
                 case ("Disable", false):
                     Button("Продолжить") {
@@ -123,6 +135,7 @@ struct ButtonInfoView: View {
                         appearance: .standard,
                         variant: showingPrimary ? .primary : .secondary,
                         iconOnly: false,
+                        width: nil,
                         image: nil))
                         .disabled(true)
                 default:
@@ -133,12 +146,40 @@ struct ButtonInfoView: View {
                         appearance: .standard,
                         variant: showingPrimary ? .primary : .secondary,
                         iconOnly: true,
+                        width: nil,
                         image: nil))
                     .disabled(true)
                 }
             }
         }
     }
+
+struct SegmentPartView: View {
+    let text = TextStyle()
+    @State var controlData: SegmentModel
+    @State var data: [SegmentModel]
+    
+    var body: some View {
+        GeometryReader { geo in
+            HStack {
+                SegmentedControlView(controlData: $controlData,
+                                     segmentsData: data,
+                                     width: geo.size.width * 0.72)
+                
+                
+                text.h4(controlData.value)
+                    .foregroundStyle(Color("GreyDay"))
+                    .frame(height: 44.0)
+                    .frame(maxWidth: .infinity)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8.0)
+                            .stroke()
+                            .foregroundStyle(Color("GreyMorning"))
+                    )
+            }
+        }
+    }
+}
 
 #Preview {
     TemplateScreenView()

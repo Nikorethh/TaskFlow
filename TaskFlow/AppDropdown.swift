@@ -19,9 +19,7 @@ struct DropdownCellModel {
 
 struct MenuView: View {
     let text = TextStyle()
-    
-    @Binding var arrayOfData: [DropdownCellModel]
-    @Binding var pickerData: DropdownCellModel
+    let pickerData: DropdownCellModel
     @Binding var width: CGFloat
     @Binding var isOn: Bool
     
@@ -71,7 +69,6 @@ struct MenuView: View {
 
 struct CellView: View {
     let text = TextStyle()
-    @Binding var arrayOfData: [DropdownCellModel]
     @Binding var pickerData: DropdownCellModel
     @Binding var width: CGFloat
     @Binding var isOn: Bool
@@ -109,48 +106,59 @@ struct CellView: View {
 }
 
 struct DropdownListView: View {
-    @Binding var arrayOfData: [DropdownCellModel]
+    let arrayOfData: [DropdownCellModel]
     @Binding var pickerData: DropdownCellModel
     @Binding var width: CGFloat
     @Binding var isOn: Bool
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(0..<arrayOfData.count, id: \.self) { data in
-                CellView(arrayOfData: $arrayOfData, pickerData: $pickerData, width: $width, isOn: $isOn, data: arrayOfData[data])
+        if arrayOfData.count >= 5 {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(0..<arrayOfData.count, id: \.self) { data in
+                        CellView(pickerData: $pickerData, width: $width, isOn: $isOn, data: arrayOfData[data])
+                    }
+                }
             }
+            .frame(width: width)
+            .frame(height: 160.0)
+            .overlay(
+                RoundedRectangle(cornerRadius: 8.0)
+                    .stroke()
+                    .foregroundStyle(Color("GreyMorning"))
+            )
+            .background(Color("GreyShine"))
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(0..<arrayOfData.count, id: \.self) { data in
+                    CellView(pickerData: $pickerData, width: $width, isOn: $isOn, data: arrayOfData[data])
+                }
+            }
+            .frame(width: width)
+            .overlay(
+                RoundedRectangle(cornerRadius: 8.0)
+                    .stroke()
+                    .foregroundStyle(Color("GreyMorning"))
+            )
+            .background(Color("GreyShine"))
         }
-        .frame(width: width)
-        .overlay(
-            RoundedRectangle(cornerRadius: 8.0)
-                .stroke()
-                .foregroundStyle(Color("GreyMorning"))
-        )
     }
 }
 
-struct MainView: View {
-    @Binding var arrayOfData: [DropdownCellModel]
-    @Binding var pickerData: DropdownCellModel
+struct DropdownView: View {
+    let arrayOfData: [DropdownCellModel]
+    @State var pickerData: DropdownCellModel
     @State var isOn: Bool = false
     @State var width: CGFloat
+    let isOnTop: Bool
     
     var body: some View {
-            MenuView(arrayOfData: $arrayOfData, pickerData: $pickerData, width: $width, isOn: $isOn)
-                .overlay(alignment: .top) {
+            MenuView(pickerData: pickerData, width: $width, isOn: $isOn)
+            .overlay(alignment: isOnTop ? .bottom : .top) {
                     if isOn {
-                        DropdownListView(arrayOfData: $arrayOfData, pickerData: $pickerData, width: $width, isOn: $isOn)
-                            .offset(y: 48.0)
+                        DropdownListView(arrayOfData: arrayOfData, pickerData: $pickerData, width: $width, isOn: $isOn)
+                            .offset(y: isOnTop ? -48.0 : 48.0)
                     }
                 }
-                .zIndex(1)
             }
         }
-
-#Preview {
-//    MainView(arrayOfData: [
-//        DropdownCellModel(icon: IconModel(color: "GreenDay", iconName: "flag"), text: "Низкий"),
-//        DropdownCellModel(icon: IconModel(color: "YellowDay", iconName: "flag"), text: "Средний"),
-//        DropdownCellModel(icon: IconModel(color: "RedDay", iconName: "flag"), text: "Высокий")
-//    ], pickerData: DropdownCellModel(icon: IconModel(color: "GreenDay", iconName: "flag"), text: "Низкий"), width: 192.0)
-}
